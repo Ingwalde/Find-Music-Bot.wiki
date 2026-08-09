@@ -9,12 +9,12 @@ app/localization/
 └── locales/
     ├── en.py           → English — single source of truth for all keys
     ├── uk.py           → Ukrainian
+    ├── no.py           → Norwegian
     ├── de.py           → German
     ├── es.py           → Spanish
     ├── fr.py           → French
     ├── it.py           → Italian
-    ├── pl.py           → Polish
-    └── pt.py           → Portuguese
+    └── pl.py           → Polish
 ```
 
 ## t() — Translation Function
