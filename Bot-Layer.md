@@ -57,11 +57,14 @@ On SIGTERM, sets a shutdown flag. New updates are rejected with a user-friendly 
 
 File: `app/bot/context.py`
 
-Holds paginated search results in memory per user (no DB round-trip for pagination). Auto-expires idle contexts after TTL. Accessed via:
+Holds paginated search results per user (no Deezer round-trip for pagination).
 
-- `get_search_context(user_id)` — fetch current page data
-- `get_page_tracks(context, page)` — slice for current page
-- `cleanup_expired_search_contexts()` — periodic cleanup task
+Since v3.7.8, contexts are stored in **Redis** (`sc:{user_id}`, 1h TTL via `SETEX`) when Redis is available, so pagination survives a bot restart. Redis expires the keys itself. Falls back to the in-memory dict when Redis is down or not configured — same fallback pattern as `rate_limit.py`.
+
+- `get_search_context(user_id)` — fetch current context
+- `get_page_tracks(user_id, page_size, page)` — slice for a page
+- `set_search_page(user_id, page, page_size)` — set page, clamped to range
+- `cleanup_expired_search_contexts()` — prunes the in-memory tier only (Redis self-expires)
 
 ## Admin Commands
 

@@ -30,7 +30,7 @@ tests/
 
 ## Coverage Gate
 
-Minimum: **85%**. Baseline: ~**94%**.
+Minimum: **85%**. Baseline: ~**95%**.
 
 CI fails if coverage drops below 85%. Run locally:
 
@@ -44,7 +44,7 @@ The `test_*_pg.py` files hit a real PostgreSQL instance. They need `DATABASE_URL
 
 **Bash:**
 ```bash
-docker compose up -d test-postgres test-redis
+docker compose up -d --wait test-postgres test-redis
 DATABASE_URL=postgresql://testuser:testpass@localhost:5433/testdb \
   REDIS_URL=redis://localhost:6380 \
   python -m pytest
@@ -53,7 +53,7 @@ docker compose stop test-postgres test-redis
 
 **PowerShell:**
 ```powershell
-docker compose up -d test-postgres test-redis
+docker compose up -d --wait test-postgres test-redis
 $env:DATABASE_URL = "postgresql://testuser:testpass@localhost:5433/testdb"
 $env:REDIS_URL = "redis://localhost:6380"
 python -m pytest

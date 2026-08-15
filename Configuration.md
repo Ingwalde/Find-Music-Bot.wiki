@@ -24,6 +24,8 @@ Pydantic `BaseSettings` — reads from environment variables (`.env` auto-loaded
 | `ADMIN_ID` | — | — | Legacy single admin Telegram ID (prefer `admins.json`) |
 | `EXTERNAL_SERVICE_COOLDOWN_SECONDS` | — | `60` | Circuit breaker cooldown after API failures |
 | `LOG_LEVEL` | — | `INFO` | Python log level |
+| `LOG_FORMAT` | — | `text` | `text` or `json` (structured logging) |
+| `LOG_SAMPLE_RATE` | — | `1.0` | Fraction of DEBUG/INFO records kept (0.0–1.0). WARNING and above, and any record with exception info, are never sampled. Lower only if log volume is an observed problem — sampled-out lines leave no trace. |
 
 Full list with defaults: see `.env.example` at project root.
 

@@ -2,7 +2,7 @@
 
 Telegram bot that searches Deezer, enriches tracks with Spotify links, shows lyrics, recommendations, and similar artists. Built with aiogram 3, asyncpg, Redis, FastAPI monitoring, Prometheus metrics.
 
-**Version:** v3.7.7 · **Coverage:** ~94% · **Languages:** 8
+**Version:** v3.7.8 · **Coverage:** ~95% · **Languages:** 8
 
 ---
 
@@ -27,9 +27,10 @@ Telegram bot that searches Deezer, enriches tracks with Spotify links, shows lyr
 
 ```
 python -m ruff check .
-python -m mypy app/utils/types.py app/utils/http_client.py ...  (11 modules)
+python -m mypy
 python -m pytest --cov=app --cov-report=term-missing
 python scripts/check_release_clean.py
+python scripts/check_version_sync.py
 ```
 
 Health endpoints (port 9090): `GET /health` · `GET /ready` · `GET /metrics`

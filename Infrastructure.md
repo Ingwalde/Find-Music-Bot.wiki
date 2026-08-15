@@ -64,6 +64,15 @@ Importable via Grafana UI (Dashboards → Import → Upload JSON). UID: `find-mu
 - Search Cache Hits vs Misses (timeseries)
 - Cache Hit Ratio (gauge)
 
+## Docker Image
+
+`deploy/Dockerfile` is multi-stage (v3.7.8): pip and the wheels it downloads stay in
+the build stage and never reach the runtime image. Measured: 368 MB → 347 MB.
+
+The image is scanned by Trivy in CI on every build — fixable HIGH/CRITICAL findings
+fail the build. `ignore-unfixed: true`, since unpatched `python:3.12-slim` base CVEs
+would otherwise block every PR with no action the project can take.
+
 ## Docker Compose Stack
 
 File: `docker-compose.yml` (project root)
@@ -73,8 +82,11 @@ File: `docker-compose.yml` (project root)
 | `music-bot` | `ghcr.io/ingwalde/find-music-bot:latest` | 9090 | depends on postgres + redis healthy |
 | `postgres` | `postgres:16-alpine` | 5432 | named volume `postgres-data`, `pg_isready` healthcheck |
 | `redis` | `redis:7-alpine` | 6379 | healthcheck ping |
-| `test-postgres` | `postgres:16-alpine` | 5433 | profile `test`, ephemeral, no volume |
-| `test-redis` | `redis:7-alpine` | 6380 | profile `test`, ephemeral |
+| `test-postgres` | `postgres:16-alpine` | 5433 | profile `test`, ephemeral, healthcheck |
+| `test-redis` | `redis:7-alpine` | 6380 | profile `test`, ephemeral, healthcheck |
+
+All services carry healthchecks, so `docker compose up -d --wait` blocks until they
+actually accept connections rather than letting a client race a starting container.
 
 `.env` is auto-loaded from project root — no `-f` or `--env-file` flags needed.
 

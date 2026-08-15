@@ -9,11 +9,15 @@ Triggers: every push and pull request.
 | Job | Steps |
 |-----|-------|
 | **Ruff** | `python -m ruff check .` |
+| **mypy** | `python -m mypy` — checked set defined in `pyproject.toml` |
+| **pip-audit** | Known CVEs in `requirements/base.txt` |
 | **Pytest Coverage** | alembic upgrade head → pytest with coverage (min 85%) |
 | **Release Cleanup** | `python scripts/check_release_clean.py` |
+| **Version Sync** | `python scripts/check_version_sync.py` |
 | **Locale Coverage** | `python scripts/check_locale_coverage.py` |
 | **Env Validation** | `python scripts/check_env_example.py` |
 | **Docker Build** | Build image; push to GHCR on `main` only |
+| **Trivy Scan** | Fails on fixable HIGH/CRITICAL CVEs in the built image |
 
 The Docker job runs in parallel with the test jobs. On push to `main` it logs into GHCR and pushes `ghcr.io/ingwalde/find-music-bot:latest`. On PRs it builds but does not push.
 
@@ -61,6 +65,20 @@ Required GitHub secrets:
 | `SSH_USER` | SSH username (e.g. `ubuntu`) |
 | `SSH_PRIVATE_KEY` | Private key content (PEM format) |
 
+## Dependency Updates
+
+Dependabot targets the long-lived **`deps/staging`** branch, not `main`
+(`target-branch` in `.github/dependabot.yml`). Weekly schedule, max 5 open PRs
+per ecosystem (pip + github-actions).
+
+`.github/workflows/sync-deps-branch.yml` runs daily at 04:00 UTC and merges
+`main` into `deps/staging`, so dependency PRs never drift far enough behind to
+conflict. On a merge conflict it opens an issue labelled `deps-sync` rather than
+failing silently.
+
+Flow: review + merge dependency PRs into `deps/staging` → open one PR from
+`deps/staging` to `main`.
+
 ## Branch Protection
 
 `main` is protected — direct pushes are rejected. All changes must go through a PR that passes all required CI checks.
@@ -96,11 +114,8 @@ Run before pushing:
 
 ```bash
 python -m ruff check .
-python -m mypy app/utils/types.py app/utils/http_client.py \
-  app/services/deezer_service.py app/services/lyrics_service.py \
-  app/platforms/aggregator.py app/platforms/spotify/client.py \
-  app/services/track_formatter.py app/services/recommendations_service.py \
-  app/bot/rate_limit.py app/health.py app/monitoring.py
+python -m mypy
 python -m pytest --cov=app --cov-report=term-missing
 python scripts/check_release_clean.py
+python scripts/check_version_sync.py
 ```

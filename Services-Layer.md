@@ -6,8 +6,23 @@ app/services/
 ├── lyrics_service.py          → Genius API lyrics lookup
 ├── recommendations_service.py → DB-based and Redis-cached recommendations + similar
 ├── redis_client.py            → Redis connection, optional-fallback wrapper
+├── search_cache_service.py    → two-tier 24h search cache (Redis + PostgreSQL)
 └── track_formatter.py         → format_track_card() for Telegram message
 ```
+
+## Search Cache — two tiers
+
+File: `app/services/search_cache_service.py`
+
+`search_tracks_cached(query, limit)` checks two 24h caches before hitting Deezer:
+
+1. **Redis** (`searchcache:deezer:{normalized}`, `SETEX` 24h) — fast path, checked first.
+2. **PostgreSQL** — durable source of truth. Read on a Redis miss, written on every fill,
+   and used to warm Redis on a hit.
+
+The PostgreSQL tier was deliberately **kept, not replaced**, when Redis was added in
+v3.7.8: a Redis restart, eviction, or outage costs latency but never a cold cache.
+A Redis error is caught and the lookup falls through to PostgreSQL.
 
 ## Deezer Service
 
