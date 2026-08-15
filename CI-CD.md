@@ -16,7 +16,7 @@ Triggers: every push and pull request.
 | **Version Sync** | `python scripts/check_version_sync.py` |
 | **Locale Coverage** | `python scripts/check_locale_coverage.py` |
 | **Env Validation** | `python scripts/check_env_example.py` |
-| **Docker Build** | Build image; push to GHCR on `main` only |
+| **Docker Build** | Build image; on `main` push `:latest` and `:sha-<commit>` |
 | **Trivy Scan** | Fails on fixable HIGH/CRITICAL CVEs in the built image |
 
 The Docker job runs in parallel with the test jobs. On push to `main` it logs into GHCR and pushes `ghcr.io/ingwalde/find-music-bot:latest`. On PRs it builds but does not push.
@@ -76,6 +76,12 @@ Required GitHub secrets:
 | `SSH_USER` | SSH username (e.g. `ubuntu`) |
 | `SSH_PRIVATE_KEY` | Private key content (PEM format) |
 
+## Image tags
+
+`:latest` moves on every push to `main` and is what `docker-compose.yml` pulls.
+`:sha-<commit>` is immutable — the only way to name a specific build once
+`:latest` has moved. Rollback procedure: see docs/DEPLOYMENT.md.
+
 ## Dependency Updates
 
 Dependabot targets the long-lived **`deps/staging`** branch, not `main`
@@ -121,7 +127,14 @@ Fails CI if any forbidden file is tracked.
 
 ## Local Pre-Commit Checks
 
-Run before pushing:
+Install the hooks once (mirrors the CI lint job, minus pytest and the
+consistency scripts, which need the Docker services):
+
+```bash
+pip install pre-commit && pre-commit install
+```
+
+The full set, run before pushing:
 
 ```bash
 python -m ruff check .

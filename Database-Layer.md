@@ -49,8 +49,17 @@ Existing migrations:
 | `bf5069cbb1be` | Baseline schema (users, searches, tracks, favorites, errors) |
 | `63ab83bf2873` | Add search_cache table (v3.1.2) |
 | `cf55a191898c` | Add admin_audit table (v3.5.0) |
+| `a3f81c2d47e9` | Index `search_cache.created_at` (v3.7.8) |
+| `b7d92e4f1a03` | Index `tracks(artist, rank DESC)`; drop two indexes duplicated by UNIQUE (v3.7.10) |
 
 ## Repository Pattern
+
+### Transactions
+
+Almost nothing needs one: every write is a single idempotent statement, and
+the cleanup helpers are re-runnable. The exception is `cleanup_search_history`,
+which issues one DELETE per user — it runs in a transaction, with its
+before/after counts inside it so a concurrent insert cannot skew them.
 
 All repository functions take an `asyncpg.Pool` (or `Connection`) as the first argument. No ORM models — raw SQL via `pool.fetchrow()`, `pool.fetch()`, `pool.execute()`.
 
