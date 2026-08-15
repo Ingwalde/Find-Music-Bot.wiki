@@ -2,7 +2,7 @@
 
 Telegram bot that searches Deezer, enriches tracks with Spotify links, shows lyrics, recommendations, and similar artists. Built with aiogram 3, asyncpg, Redis, FastAPI monitoring, Prometheus metrics.
 
-**Version:** v3.7.8 · **Coverage:** ~95% · **Languages:** 8
+**Version:** v3.7.9 · **Coverage:** ~93% · **Languages:** 8
 
 ---
 
