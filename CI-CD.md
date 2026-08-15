@@ -36,14 +36,25 @@ Tests workflow completes successfully on main
   → Deploy workflow starts
     1. Checkout repo
     2. SCP docker-compose.yml to server ~/Find-Music-Bot/
-    3. SSH into server:
-         docker compose pull --quiet
+    3. SSH into server (script runs under set -euo pipefail):
+         docker logout ghcr.io      # avoid sending a stale credential
+         docker compose pull        # FAILURE ABORTS THE DEPLOY
          docker compose up -d --remove-orphans
+         assert running image ID == pulled image ID
          docker image prune -f
          poll /ready every 3s, up to 60s
          success → exit 0
-         timeout → dump container logs, exit 1
+         timeout → dump music-bot logs, exit 1
 ```
+
+### Why a failed pull must abort
+
+After v3.7.7 the server's `docker compose pull` failed with `error from
+registry: denied` (a stale credential from the pre-v3.7.7 `docker login` step).
+Compose silently fell back to the locally cached image, the old container
+started, and `/ready` answered from it — so three deploys reported success while
+shipping nothing. A pull failure is now fatal, and the running container's image
+ID is checked against the pulled one.
 
 ## GHCR Image
 
